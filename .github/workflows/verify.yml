@@ -1,0 +1,33 @@
+name: verify
+
+# Every push re-checks the proofs and the model:
+#   1. the Lean model and proofs build
+#   2. no sorry, and only Lean's standard axioms
+#   3. the compiled model reproduces the expected scenario output
+# The differential test against the Mintdesk engine needs the Mintdesk folder and runs locally
+# (scripts/verify.sh); here it is skipped.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (Lean toolchain from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@v4
+        with:
+          path: lean/.lake
+          key: lake-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}-${{ hashFiles('lean/**/*.lean') }}
+          restore-keys: lake-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}-
+
+      - name: Build, audit, model scenarios
+        run: ./scripts/verify.sh

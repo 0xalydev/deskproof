@@ -1,0 +1,10 @@
+# secrets: never commit
+keys/
+.env
+*.env
+*.pem
+*keypair*.json
+# build output
+lean/.lake/
+node_modules/
+diff/out/

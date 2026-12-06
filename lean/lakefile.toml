@@ -1,0 +1,11 @@
+name = "deskproof"
+defaultTargets = ["DeskProof", "deskproof-model"]
+
+# Lean core only: no Mathlib, no other dependencies.
+
+[[lean_lib]]
+name = "DeskProof"
+
+[[lean_exe]]
+name = "deskproof-model"
+root = "Main"
